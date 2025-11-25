@@ -1,0 +1,11 @@
+GET http://localhost:5000/rounds/user/testuser
+
+POST http://localhost:5000/rounds/add
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "img1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
+  "img2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+}
+
