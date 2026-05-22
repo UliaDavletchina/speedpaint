@@ -1,45 +1,47 @@
 const express = require('express');
 const router = express.Router();
-const pool = require('../config/db'); // твой pg pool
+const pool = require('../config/db');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+require('dotenv').config();
 
-// POST /auth/register
 router.post('/register', async (req, res) => {
   try {
     const { username, password } = req.body;
 
     if (!username || !password) {
-      return res.status(400).json({ error: 'Username and password required' });
+      return res.status(400).json({ error: 'Неверный логин или пароль' });
     }
 
-    const userExist = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+    const userExist = await pool.query(
+      'SELECT * FROM users WHERE username = $1',
+      [username]
+    );
+
     if (userExist.rows.length > 0) {
-      return res.status(400).json({ error: 'Username already taken' });
+      return res.status(400).json({ error: 'Имя пользователя уже занято' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await pool.query(
-      'INSERT INTO users (username, password) VALUES ($1, $2)',
+      'INSERT INTO users (username, password_hash) VALUES ($1, $2)',
       [username, hashedPassword]
     );
 
-    res.json({ ok: true, msg: 'User registered successfully' });
+    res.json({ ok: true, msg: 'Пользователь успешно зарегестрирован' });
   } catch (err) {
-    console.error("Auth error:", err);  // <-- логируем реальную ошибку
-    res.status(500).json({ error: err.message });
+    console.error('Auth error:', err);
+    res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 
-
-// POST /auth/login
 router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
 
     if (!username || !password) {
-      return res.status(400).json({ error: 'Username and password required' });
+      return res.status(400).json({ error: 'Требуется имя пользователя и пароль' });
     }
 
     const userResult = await pool.query(
@@ -48,14 +50,14 @@ router.post('/login', async (req, res) => {
     );
 
     if (userResult.rows.length === 0) {
-      return res.status(400).json({ error: 'Invalid credentials' });
+      return res.status(400).json({ error: 'Неверный логин или пароль' });
     }
 
     const user = userResult.rows[0];
-    const match = await bcrypt.compare(password, user.password);
+    const match = await bcrypt.compare(password, user.password_hash);
 
     if (!match) {
-      return res.status(400).json({ error: 'Invalid credentials' });
+      return res.status(400).json({ error: 'Неверный логин или пароль' });
     }
 
     const token = jwt.sign(
@@ -64,10 +66,14 @@ router.post('/login', async (req, res) => {
       { expiresIn: '1d' }
     );
 
-    res.json({ ok: true, token, user: { id: user.id, username: user.username } });
+    res.json({
+      ok: true,
+      token,
+      user: { id: user.id, username: user.username }
+    });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 

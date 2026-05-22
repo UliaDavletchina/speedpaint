@@ -5,23 +5,35 @@ import axios from "axios";
 function Register() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
 
     try {
-      const res = await axios.post("http://localhost:5000/auth/register", { username, password });
+      const res = await axios.post("http://localhost:5000/auth/register", {
+        username,
+        password,
+      });
 
       if (res.data.ok) {
-        alert("Registered successfully!");
-        navigate("/login");
-      } else {
-        alert(res.data.error || "Ошибка регистрации");
+        setSuccess("Регистрация прошла успешно!");
+
+        // небольшая задержка перед переходом
+        setTimeout(() => {
+          navigate("/login");
+        }, 1500);
       }
     } catch (err) {
-      console.error(err);
-      alert("Ошибка при подключении к серверу");
+      if (err.response) {
+        setError(err.response.data.error || "Ошибка регистрации");
+      } else {
+        setError("Ошибка при подключении к серверу");
+      }
     }
   };
 
@@ -29,6 +41,19 @@ function Register() {
     <div className="auth-page">
       <div className="auth-container">
         <h2>Регистрация</h2>
+
+        {error && (
+          <p style={{ color: "red", marginBottom: "10px" }}>
+            {error}
+          </p>
+        )}
+
+        {success && (
+          <p style={{ color: "green", marginBottom: "10px" }}>
+            {success}
+          </p>
+        )}
+
         <form onSubmit={handleRegister}>
           <input
             type="text"
@@ -36,13 +61,15 @@ function Register() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
+
           <input
             type="password"
             placeholder="Пароль"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <button type="submit">Register</button>
+
+          <button type="submit">Зарегистрироваться</button>
         </form>
       </div>
     </div>

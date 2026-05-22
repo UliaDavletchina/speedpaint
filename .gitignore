@@ -1,0 +1,39 @@
+# Node
+node_modules/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Env
+.env
+
+# Uploads
+uploads/
+
+# ML models
+models/*.pt
+models/*.joblib
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# ML dataset
+speedpaint-ml/dataset/
+speedpaint-ml/quickdraw_npy/
+
+# trained model
+speedpaint-ml/models/classifier.joblib
+
+speedpaint-ml/__pycache__/
+
+speedpaint-backend/node_modules/
+speedpaint-frontend/node_modules/
+speedpaint-ml/venv/
+speedpaint-ml/models/*.pt
+speedpaint-ml/models/*.joblib
+speedpaint-backend/uploads/

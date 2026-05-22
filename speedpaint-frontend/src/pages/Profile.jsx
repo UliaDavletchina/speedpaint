@@ -19,7 +19,7 @@ function Profile({ user }) {
           });
 
           // Сортируем по дате (новые первыми)
-          const sortedRounds = evenRounds.sort((a, b) => 
+          const sortedRounds = evenRounds.sort((a, b) =>
             new Date(b.date) - new Date(a.date)
           );
 
@@ -36,6 +36,7 @@ function Profile({ user }) {
         <h2 style={{ color: "#5a6fe5", marginBottom: "15px" }}>
           Профиль: {user}
         </h2>
+
         <h3 style={{ marginBottom: "30px" }}>Мои рисунки:</h3>
 
         {rounds.length === 0 ? (
@@ -72,7 +73,19 @@ function Profile({ user }) {
                     color: "#333",
                   }}
                 >
-                  Раунд: {new Date(r.date).toLocaleString()}
+                  Раунд: {new Date(r.created_at).toLocaleString()}
+                </p>
+
+                <p
+                  style={{
+                    textAlign: "center",
+                    fontWeight: "bold",
+                    color: "#8b5cf6",
+                    marginBottom: "14px",
+                    fontSize: "20px"
+                  }}
+                >
+                  Тема: {r.theme || "—"}
                 </p>
 
                 <p
@@ -86,6 +99,7 @@ function Profile({ user }) {
                 >
                   Мой рисунок
                 </p>
+
                 <img
                   src={`http://localhost:5000${r.img1}`}
                   alt="img1"
@@ -95,6 +109,18 @@ function Profile({ user }) {
                     boxShadow: "0 4px 8px rgba(0,0,0,0.05)",
                   }}
                 />
+
+                <p
+                  style={{
+                    textAlign: "center",
+                    fontSize: "14px",
+                    marginTop: "8px",
+                    marginBottom: "18px",
+                    color: "#333",
+                  }}
+                >
+                  Проценты: <b>{r.score1 ?? "—"}%</b>
+                </p>
 
                 <p
                   style={{
@@ -108,6 +134,7 @@ function Profile({ user }) {
                 >
                   Рисунок соперника
                 </p>
+
                 <img
                   src={`http://localhost:5000${r.img2}`}
                   alt="img2"
@@ -117,6 +144,39 @@ function Profile({ user }) {
                     boxShadow: "0 4px 8px rgba(0,0,0,0.05)",
                   }}
                 />
+
+                <p
+                  style={{
+                    textAlign: "center",
+                    fontSize: "14px",
+                    marginTop: "8px",
+                    marginBottom: "18px",
+                    color: "#333",
+                  }}
+                >
+                  Проценты: <b>{r.score2 ?? "—"}%</b>
+                </p>
+
+                <p
+                  style={{
+                    margin: "6px 0 0 0",
+                    fontWeight: "bold",
+                    color: "#5a6fe5",
+                    textAlign: "center",
+                    background: "#f5f3ff",
+                    padding: "8px",
+                    borderRadius: "10px",
+                  }}
+                >
+                  Победитель:{" "}
+                  {r.winner === "player1"
+                    ? "Игрок 1"
+                    : r.winner === "player2"
+                      ? "Игрок 2"
+                      : r.winner === "draw"
+                        ? "Ничья"
+                        : "—"}
+                </p>
               </div>
             ))}
           </div>
